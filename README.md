@@ -1,19 +1,35 @@
-# Insurr - South African Funeral Insurance Platform
+# Insurr - ACORD-Compliant Multi-Tenant Insurance Platform
 
-A comprehensive Django-based funeral insurance platform built for the South African market, combining ACORD Life & Annuity standards with full SA regulatory compliance (FSCA, FICA, POPI). Specializes in funeral/burial insurance with simplified underwriting, debit order collections, and multi-language support.
+A comprehensive Django-based funeral insurance platform built for the South African market, combining ACORD Life & Annuity standards with full SA regulatory compliance (FSCA, FICA, POPI). Features enterprise-grade multi-tenancy with carrier-intermediary hierarchy, enabling insurance carriers to manage multiple broker/agent tenants while maintaining complete data isolation.
 
 ## 🏢 Project Overview
 
 This project implements a South African funeral insurance platform with full regulatory compliance, featuring:
 
-- **SA Regulatory Compliance** - Full FSCA, FICA, POPI Act, and TCF compliance
+### 🏗️ **Multi-Tenant Architecture**
+- **Schema-Based Isolation** - Each tenant gets its own database schema
+- **ACORD Industry Structure** - Proper Carrier-Intermediary hierarchy
+- **Cross-Tenant Management** - Carrier users can manage all intermediary tenants
+- **Tenant-Specific Access** - Intermediaries can only access their own data
+
+### 🏢 **ACORD Insurance Hierarchy**
+- **Insurance Carriers** - Cross-tenant oversight, premium setting, claims management
+- **Intermediaries** - Brokers, Agents, MGAs with tenant-specific operations
+- **Role-Based Permissions** - Granular access control by user type
+- **Commission Management** - Configurable rates per intermediary type
+
+### 🇿🇦 **South African Compliance**
+- **FSCA Compliance** - Licensed FSP with full market conduct compliance
+- **FICA Integration** - Complete KYC with RSA ID validation and document verification
+- **POPI Act Compliance** - Full data protection with consent management
+- **TCF Framework** - Treating Customers Fairly implementation and reporting
+
+### 💼 **Insurance Features**
 - **Funeral Insurance Specialization** - R5,000-R100,000 death benefits with 6-month waiting periods
 - **SA-Specific Features** - RSA ID validation, 9 provinces, 11 official languages
 - **Payment Methods** - Debit orders, cash payments, EFT, mobile money
-- **FICA KYC Integration** - Automated identity verification and document management
 - **Simplified Underwriting** - 10 health questions, instant decisions
 - **Multi-Language Support** - All 11 SA official languages supported
-- **TCF Compliance** - Treating Customers Fairly framework implementation
 
 ## 🚀 Key Features
 
