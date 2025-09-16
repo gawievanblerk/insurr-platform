@@ -1,0 +1,267 @@
+# Insurr - Docker Compose for Development
+
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:14-alpine
+    container_name: insurr_postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-insurr_insurance}
+      POSTGRES_USER: ${POSTGRES_USER:-insurr_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-insurr_password}
+    ports:
+      - "5432:5432"
+    networks:
+      - insurr_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-insurr_user} -d ${POSTGRES_DB:-insurr}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache and Message Broker
+  redis:
+    image: redis:6-alpine
+    container_name: insurr_redis
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-redis_password}
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - insurr_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # Django Web Application
+  web:
+    build:
+      context: .
+      dockerfile: docker/development/Dockerfile
+    container_name: insurr_web
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+      - media_files:/app/media
+      - static_files:/app/staticfiles
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=True
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-insurr_user}:${POSTGRES_PASSWORD:-insurr_password}@db:5432/${POSTGRES_DB:-insurr}
+      - REDIS_URL=redis://:${REDIS_PASSWORD:-redis_password}@redis:6379/0
+      - CELERY_BROKER_URL=redis://:${REDIS_PASSWORD:-redis_password}@redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://:${REDIS_PASSWORD:-redis_password}@redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - insurr_network
+    stdin_open: true
+    tty: true
+
+  # Celery Worker
+  celery:
+    build:
+      context: .
+      dockerfile: docker/development/Dockerfile
+    container_name: insurr_celery
+    command: celery -A config worker -l info --concurrency=4
+    volumes:
+      - .:/app
+      - media_files:/app/media
+    environment:
+      - DEBUG=True
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-insurr_user}:${POSTGRES_PASSWORD:-insurr_password}@db:5432/${POSTGRES_DB:-insurr}
+      - REDIS_URL=redis://:${REDIS_PASSWORD:-redis_password}@redis:6379/0
+      - CELERY_BROKER_URL=redis://:${REDIS_PASSWORD:-redis_password}@redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://:${REDIS_PASSWORD:-redis_password}@redis:6379/0
+    depends_on:
+      - db
+      - redis
+      - web
+    networks:
+      - insurr_network
+
+  # Celery Beat (Periodic Tasks)
+  celery-beat:
+    build:
+      context: .
+      dockerfile: docker/development/Dockerfile
+    container_name: insurr_celery_beat
+    command: celery -A config beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    volumes:
+      - .:/app
+      - celery_beat:/app/celerybeat-schedule
+    environment:
+      - DEBUG=True
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-insurr_user}:${POSTGRES_PASSWORD:-insurr_password}@db:5432/${POSTGRES_DB:-insurr}
+      - REDIS_URL=redis://:${REDIS_PASSWORD:-redis_password}@redis:6379/0
+      - CELERY_BROKER_URL=redis://:${REDIS_PASSWORD:-redis_password}@redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://:${REDIS_PASSWORD:-redis_password}@redis:6379/0
+    depends_on:
+      - db
+      - redis
+      - web
+    networks:
+      - insurr_network
+
+  # Flower (Celery Monitoring)
+  flower:
+    build:
+      context: .
+      dockerfile: docker/development/Dockerfile
+    container_name: insurr_flower
+    command: celery -A config flower --port=5555
+    ports:
+      - "5555:5555"
+    environment:
+      - DEBUG=True
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-insurr_user}:${POSTGRES_PASSWORD:-insurr_password}@db:5432/${POSTGRES_DB:-insurr}
+      - REDIS_URL=redis://:${REDIS_PASSWORD:-redis_password}@redis:6379/0
+      - CELERY_BROKER_URL=redis://:${REDIS_PASSWORD:-redis_password}@redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://:${REDIS_PASSWORD:-redis_password}@redis:6379/0
+    depends_on:
+      - celery
+    networks:
+      - insurr_network
+
+  # MinIO (S3-compatible object storage for development)
+  minio:
+    image: minio/minio:latest
+    container_name: insurr_minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+    volumes:
+      - minio_data:/data
+    networks:
+      - insurr_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  # MinIO bucket initialization
+  minio-init:
+    image: minio/mc:latest
+    container_name: insurr_minio_init
+    depends_on:
+      minio:
+        condition: service_healthy
+    volumes:
+      - ./docker/minio/init-buckets.sh:/init-buckets.sh
+    networks:
+      - insurr_network
+    entrypoint: /init-buckets.sh
+
+  # Elasticsearch (Optional - for document search)
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.8.0
+    container_name: insurr_elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - insurr_network
+    profiles:
+      - search  # Only start with: docker-compose --profile search up
+
+  # Kibana (Optional - for Elasticsearch visualization)
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.8.0
+    container_name: insurr_kibana
+    ports:
+      - "5601:5601"
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+    depends_on:
+      - elasticsearch
+    networks:
+      - insurr_network
+    profiles:
+      - search  # Only start with: docker-compose --profile search up
+
+  # Mailhog (Email testing)
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: insurr_mailhog
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web interface
+    networks:
+      - insurr_network
+
+  # LocalStack (AWS services simulation)
+  localstack:
+    image: localstack/localstack:latest
+    container_name: insurr_localstack
+    ports:
+      - "4566:4566"  # LocalStack main endpoint
+      - "4571:4571"  # LocalStack legacy endpoint
+    environment:
+      - SERVICES=s3,sqs,sns,lambda,dynamodb,apigateway,cloudformation
+      - DEBUG=1
+      - DATA_DIR=/tmp/localstack/data
+      - PERSISTENCE=1
+      - LAMBDA_EXECUTOR=docker
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - localstack_data:/tmp/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./docker/localstack/init-aws.sh:/etc/localstack/init/ready.d/init-aws.sh
+    networks:
+      - insurr_network
+    profiles:
+      - aws  # Only start with: docker-compose --profile aws up
+
+  # Adminer (Database administration)
+  adminer:
+    image: adminer:latest
+    container_name: insurr_adminer
+    ports:
+      - "8080:8080"
+    networks:
+      - insurr_network
+    profiles:
+      - admin  # Only start with: docker-compose --profile admin up
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  media_files:
+    driver: local
+  static_files:
+    driver: local
+  minio_data:
+    driver: local
+  elasticsearch_data:
+    driver: local
+  celery_beat:
+    driver: local
+  localstack_data:
+    driver: local
+
+networks:
+  insurr_network:
+    driver: bridge

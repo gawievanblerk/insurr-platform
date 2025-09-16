@@ -1,0 +1,488 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Bulk Operations - Insurr{% endblock %}
+
+{% block extra_head %}
+<style>
+.operation-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 24px;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.2s ease;
+    border: 1px solid #e0e0e0;
+    display: block;
+    height: 100%;
+}
+
+.operation-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    text-decoration: none;
+    color: inherit;
+    border-color: #007bff;
+}
+
+.operation-card .icon {
+    font-size: 40px;
+    margin-bottom: 16px;
+    display: block;
+    color: #007bff;
+}
+
+.operation-card h4 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #1a1a1a;
+}
+
+.operation-card p {
+    color: #666;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.feature-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.feature-list li {
+    padding: 4px 0;
+    font-size: 13px;
+    color: #666;
+}
+
+.feature-list li::before {
+    content: "✓ ";
+    color: #28a745;
+    font-weight: bold;
+}
+
+.stats-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.stats-value {
+    font-size: 24px;
+    font-weight: bold;
+    display: block;
+}
+
+.stats-label {
+    font-size: 12px;
+    opacity: 0.9;
+}
+
+.import-history {
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    overflow: hidden;
+}
+
+.import-history .table {
+    margin-bottom: 0;
+}
+
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.status-success {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-error {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.status-processing {
+    background: #fff3cd;
+    color: #856404;
+}
+
+@media (max-width: 768px) {
+    .operation-card {
+        padding: 16px;
+        text-align: center;
+    }
+    
+    .operation-card .icon {
+        font-size: 32px;
+        margin-bottom: 12px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-1">Bulk Operations</h1>
+                    <p class="text-muted mb-0">Import and export data in bulk to save time</p>
+                </div>
+                <div>
+                    <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stats-card">
+                <span class="stats-value">{{ stats.total_customers|floatformat:"0" }}</span>
+                <span class="stats-label">Total Customers</span>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stats-card">
+                <span class="stats-value">{{ stats.total_policies|floatformat:"0" }}</span>
+                <span class="stats-label">Total Policies</span>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stats-card">
+                <span class="stats-value">{{ stats.active_policies|floatformat:"0" }}</span>
+                <span class="stats-label">Active Policies</span>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stats-card">
+                <span class="stats-value">{{ stats.pending_claims|floatformat:"0" }}</span>
+                <span class="stats-label">Pending Claims</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Operations -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3">Import Data</h4>
+        </div>
+        
+        <!-- Import Customers -->
+        <div class="col-md-6 col-lg-4 mb-3">
+            <a href="{% url 'dashboard:bulk_import_customers' %}" class="operation-card">
+                <span class="icon">👥</span>
+                <h4>Import Customers</h4>
+                <p>Add multiple customers from a CSV file with personal details and contact information</p>
+                <ul class="feature-list">
+                    <li>Personal information</li>
+                    <li>Contact details</li>
+                    <li>Address information</li>
+                    <li>FICA data preparation</li>
+                </ul>
+            </a>
+        </div>
+
+        <!-- Import Policies -->
+        <div class="col-md-6 col-lg-4 mb-3">
+            <a href="{% url 'dashboard:bulk_import_policies' %}" class="operation-card">
+                <span class="icon">📋</span>
+                <h4>Import Policies</h4>
+                <p>Create multiple policies with beneficiaries and payment methods in one upload</p>
+                <ul class="feature-list">
+                    <li>Policy details</li>
+                    <li>Beneficiary information</li>
+                    <li>Payment methods</li>
+                    <li>Health declarations</li>
+                </ul>
+            </a>
+        </div>
+
+        <!-- Import Claims -->
+        <div class="col-md-6 col-lg-4 mb-3">
+            <a href="{% url 'dashboard:bulk_import_claims' %}" class="operation-card">
+                <span class="icon">💰</span>
+                <h4>Import Claims</h4>
+                <p>Process multiple death benefit claims with supporting documentation references</p>
+                <ul class="feature-list">
+                    <li>Death benefit claims</li>
+                    <li>Cause of death</li>
+                    <li>Beneficiary details</li>
+                    <li>Document references</li>
+                </ul>
+            </a>
+        </div>
+    </div>
+
+    <!-- Export Operations -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3">Export Data</h4>
+        </div>
+        
+        <!-- Export Customers -->
+        <div class="col-md-6 col-lg-4 mb-3">
+            <a href="{% url 'dashboard:bulk_export_customers' %}" class="operation-card">
+                <span class="icon">📤</span>
+                <h4>Export Customers</h4>
+                <p>Download customer data for reporting, analysis, or backup purposes</p>
+                <ul class="feature-list">
+                    <li>Filter by date range</li>
+                    <li>Select specific fields</li>
+                    <li>CSV or Excel format</li>
+                    <li>Privacy compliance</li>
+                </ul>
+            </a>
+        </div>
+
+        <!-- Export Policies -->
+        <div class="col-md-6 col-lg-4 mb-3">
+            <a href="{% url 'dashboard:bulk_export_policies' %}" class="operation-card">
+                <span class="icon">📊</span>
+                <h4>Export Policies</h4>
+                <p>Generate policy reports with premium, coverage, and status information</p>
+                <ul class="feature-list">
+                    <li>Policy summaries</li>
+                    <li>Premium schedules</li>
+                    <li>Status reports</li>
+                    <li>Agent commissions</li>
+                </ul>
+            </a>
+        </div>
+
+        <!-- Export Claims -->
+        <div class="col-md-6 col-lg-4 mb-3">
+            <a href="{% url 'dashboard:bulk_export_claims' %}" class="operation-card">
+                <span class="icon">📈</span>
+                <h4>Export Claims</h4>
+                <p>Download claims data for regulatory reporting and analysis</p>
+                <ul class="feature-list">
+                    <li>Claims summaries</li>
+                    <li>Payment details</li>
+                    <li>Processing times</li>
+                    <li>Regulatory reports</li>
+                </ul>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Import History -->
+    {% if recent_imports %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3">Recent Import History</h4>
+            <div class="import-history">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Type</th>
+                            <th>Filename</th>
+                            <th>Records</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for import_log in recent_imports %}
+                        <tr>
+                            <td>
+                                <i class="fas fa-{{ import_log.icon }} me-1"></i>
+                                {{ import_log.type }}
+                            </td>
+                            <td>{{ import_log.filename }}</td>
+                            <td>
+                                <strong>{{ import_log.success_count }}</strong> success
+                                {% if import_log.error_count > 0 %}
+                                    / <span class="text-danger">{{ import_log.error_count }}</span> errors
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ import_log.status }}">
+                                    {{ import_log.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ import_log.created_at|date:"M d, Y H:i" }}</td>
+                            <td>
+                                <a href="#" class="btn btn-sm btn-outline-primary">
+                                    View Details
+                                </a>
+                                {% if import_log.error_file %}
+                                <a href="#" class="btn btn-sm btn-outline-danger">
+                                    Download Errors
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick Start Guide -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Quick Start Guide
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Import Process</h6>
+                            <ol class="mb-0">
+                                <li>Download the CSV template for your data type</li>
+                                <li>Fill in your data following the format exactly</li>
+                                <li>Save as CSV file (UTF-8 encoding recommended)</li>
+                                <li>Upload and review validation results</li>
+                                <li>Import valid records and fix any errors</li>
+                            </ol>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Best Practices</h6>
+                            <ul class="mb-0">
+                                <li>Always backup your data before importing</li>
+                                <li>Start with small test batches (10-20 records)</li>
+                                <li>Validate SA ID numbers before uploading</li>
+                                <li>Ensure all required fields are completed</li>
+                                <li>Review validation errors carefully</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Processing Modal -->
+<div class="modal fade" id="processingModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-5">
+                <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h5>Processing your import...</h5>
+                <p class="text-muted mb-0">Please wait while we validate and import your data.</p>
+                <div class="progress mt-3" style="height: 8px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                         role="progressbar" style="width: 45%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Show processing modal when forms are submitted
+document.addEventListener('DOMContentLoaded', function() {
+    const forms = document.querySelectorAll('form[data-processing="true"]');
+    const processingModal = new bootstrap.Modal(document.getElementById('processingModal'));
+    
+    forms.forEach(form => {
+        form.addEventListener('submit', function() {
+            processingModal.show();
+        });
+    });
+});
+
+// Auto-refresh import status (if needed)
+function checkImportStatus(importId) {
+    fetch(`/dashboard/bulk/status/${importId}/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'completed' || data.status === 'error') {
+                location.reload();
+            } else {
+                setTimeout(() => checkImportStatus(importId), 5000);
+            }
+        })
+        .catch(error => {
+            console.log('Status check failed:', error);
+        });
+}
+
+// File validation on selection
+function validateFile(input, allowedTypes = ['.csv']) {
+    const file = input.files[0];
+    if (!file) return;
+    
+    const fileName = file.name.toLowerCase();
+    const isValidType = allowedTypes.some(type => fileName.endsWith(type));
+    
+    if (!isValidType) {
+        alert(`Please select a valid file type: ${allowedTypes.join(', ')}`);
+        input.value = '';
+        return false;
+    }
+    
+    // Check file size (max 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+        alert('File size must be less than 10MB');
+        input.value = '';
+        return false;
+    }
+    
+    return true;
+}
+
+// Drag and drop support for file inputs
+function initDragAndDrop() {
+    const dropZones = document.querySelectorAll('.file-drop-zone');
+    
+    dropZones.forEach(zone => {
+        const input = zone.querySelector('input[type="file"]');
+        
+        zone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            zone.classList.add('dragover');
+        });
+        
+        zone.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            zone.classList.remove('dragover');
+        });
+        
+        zone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            zone.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                input.files = files;
+                validateFile(input);
+            }
+        });
+    });
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    initDragAndDrop();
+});
+</script>
+{% endblock %}

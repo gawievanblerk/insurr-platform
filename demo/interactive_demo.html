@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurr Platform Interactive Demo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .demo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .action-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 24px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            display: block;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .action-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            text-decoration: none;
+            color: inherit;
+            border-color: #007bff;
+        }
+        
+        .action-card .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            display: block;
+        }
+        
+        .action-card h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+        }
+        
+        .action-card p {
+            color: #666;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+        
+        .quick-actions {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .quick-actions li {
+            padding: 6px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .quick-actions li:last-child {
+            border-bottom: none;
+        }
+        
+        .quick-actions a {
+            color: #007bff;
+            text-decoration: none;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        
+        .urgent-badge {
+            background: #dc3545;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .workflow-step {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        .workflow-step.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .progress-bar-custom {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #007bff, #0056b3);
+            transition: width 0.3s ease;
+        }
+        
+        .form-floating {
+            margin-bottom: 1rem;
+        }
+        
+        .validation-message {
+            font-size: 12px;
+            margin-top: 4px;
+        }
+        
+        .validation-success {
+            color: #28a745;
+        }
+        
+        .validation-error {
+            color: #dc3545;
+        }
+        
+        .demo-phone {
+            max-width: 375px;
+            margin: 0 auto;
+            background: #000;
+            border-radius: 25px;
+            padding: 20px 10px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        
+        .demo-phone-screen {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            min-height: 600px;
+        }
+        
+        .secondary-card {
+            min-height: 160px;
+        }
+        
+        .tab-content {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <!-- Demo Header -->
+        <div class="text-center mb-5">
+            <h1 class="display-4 mb-3">🏠 Insurr Platform Demo</h1>
+            <p class="lead">South African Funeral Insurance - Simple Workflows</p>
+            <div class="d-flex justify-content-center gap-3 mb-4">
+                <button class="btn btn-primary" onclick="showDemo('dashboard')">
+                    <i class="fas fa-home me-2"></i>Dashboard
+                </button>
+                <button class="btn btn-outline-primary" onclick="showDemo('workflow')">
+                    <i class="fas fa-user-plus me-2"></i>New Customer
+                </button>
+                <button class="btn btn-outline-primary" onclick="showDemo('bulk')">
+                    <i class="fas fa-upload me-2"></i>Bulk Operations
+                </button>
+                <button class="btn btn-outline-primary" onclick="showDemo('mobile')">
+                    <i class="fas fa-mobile-alt me-2"></i>Mobile
+                </button>
+            </div>
+        </div>
+
+        <!-- Dashboard Demo -->
+        <div id="dashboard-demo" class="demo-section">
+            <!-- Urgent Tasks Alert -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="alert alert-warning border-0 shadow-sm">
+                        <h5 class="alert-heading d-flex align-items-center">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Urgent Tasks Require Attention
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <div class="d-flex align-items-center">
+                                    <span class="urgent-badge me-2">3</span>
+                                    <div>
+                                        <div class="fw-bold">Policies in grace period</div>
+                                        <small class="text-muted">Review payment status</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <div class="d-flex align-items-center">
+                                    <span class="urgent-badge me-2">2</span>
+                                    <div>
+                                        <div class="fw-bold">Overdue claims</div>
+                                        <small class="text-muted">Process claims</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Today's Stats -->
+            <div class="stats-grid mb-4">
+                <div class="stat-card">
+                    <span class="stat-value">12</span>
+                    <span class="stat-label">New Customers Today</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">8</span>
+                    <span class="stat-label">Policies Created</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">3</span>
+                    <span class="stat-label">Claims Pending</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">5</span>
+                    <span class="stat-label">FICA Reviews Due</span>
+                </div>
+            </div>
+
+            <!-- Primary Action Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="action-card" onclick="showDemo('workflow')">
+                        <span class="icon">🏠</span>
+                        <h3>New Customer</h3>
+                        <p>Add a new customer and create their first funeral policy</p>
+                        <ul class="quick-actions">
+                            <li><a onclick="showDemo('workflow')">Start New Application</a></li>
+                            <li><a onclick="showDemo('bulk')">Import Customer Data</a></li>
+                            <li><a onclick="showQuickQuote()">Quick Quote</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="action-card" onclick="showCustomerSearch()">
+                        <span class="icon">👤</span>
+                        <h3>Existing Customer</h3>
+                        <p>Find and work with existing customers</p>
+                        <ul class="quick-actions">
+                            <li><a onclick="showCustomerSearch()">Search Customer</a></li>
+                            <li><a onclick="showRecentCustomers()">Recent Customers</a></li>
+                            <li><a onclick="showFicaReviews()">FICA Reviews Due</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="action-card" onclick="showClaimsDemo()">
+                        <span class="icon">💰</span>
+                        <h3>Claims</h3>
+                        <p>Process death benefit claims</p>
+                        <ul class="quick-actions">
+                            <li><a onclick="showNewClaim()">New Claim</a></li>
+                            <li><a onclick="showPendingClaims()">Pending Claims <span class="badge bg-danger">3</span></a></li>
+                            <li><a onclick="showClaimsReview()">Claims Due for Review</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="action-card" onclick="showReportsDemo()">
+                        <span class="icon">📊</span>
+                        <h3>Reports & Admin</h3>
+                        <p>View reports and administrative tasks</p>
+                        <ul class="quick-actions">
+                            <li><a onclick="showTodaySummary()">Today's Summary</a></li>
+                            <li><a onclick="showDemo('bulk')">Bulk Operations</a></li>
+                            <li><a onclick="showRegulatoryReports()">Regulatory Reports</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Secondary Action Cards -->
+            <div class="row g-3">
+                <div class="col-md-6 col-lg-4">
+                    <div class="action-card secondary-card">
+                        <span class="icon">⚡</span>
+                        <h4>Quick Tasks</h4>
+                        <ul class="quick-actions">
+                            <li><a onclick="quickSearch('id')">Search by ID Number</a></li>
+                            <li><a onclick="quickSearch('policy')">Search by Policy Number</a></li>
+                            <li><a onclick="showOutstandingPayments()">Outstanding Payments</a></li>
+                            <li><a onclick="showRenewalDue()">Policies Due for Renewal</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="action-card secondary-card">
+                        <span class="icon">📈</span>
+                        <h4>My Performance</h4>
+                        <ul class="quick-actions">
+                            <li>Policies Sold This Month: <strong>23</strong></li>
+                            <li>Commission Earned: <strong>R 8,450</strong></li>
+                            <li>Customer Satisfaction: <strong>4.8/5</strong></li>
+                            <li><a onclick="showPerformanceReport()">View Full Report</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="action-card secondary-card">
+                        <span class="icon">👥</span>
+                        <h4>Recent Customers</h4>
+                        <ul class="quick-actions">
+                            <li><a onclick="showCustomerProfile('john')">John Smith - 9087</a></li>
+                            <li><a onclick="showCustomerProfile('mary')">Mary Johnson - 6789</a></li>
+                            <li><a onclick="showCustomerProfile('peter')">Peter van Wyk - 1098</a></li>
+                            <li><a onclick="showCustomerProfile('sarah')">Sarah Williams - 4321</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Customer Workflow Demo -->
+        <div id="workflow-demo" class="demo-section" style="display: none;">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-plus me-2"></i>
+                        New Customer Workflow
+                        <button class="btn btn-light btn-sm float-end" onclick="showDemo('dashboard')">
+                            <i class="fas fa-arrow-left"></i> Back to Dashboard
+                        </button>
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Progress Bar -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-muted">Progress</span>
+                            <span class="text-muted"><span id="current-step">1</span> of 6</span>
+                        </div>
+                        <div class="progress-bar-custom">
+                            <div class="progress-fill" id="progress-fill" style="width: 17%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: Customer Basics -->
+                    <div class="workflow-step active" id="step-1">
+                        <h5 class="mb-3">Step 1: Customer Information</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="firstName" placeholder="First Name" value="John">
+                                    <label for="firstName">First Name *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="lastName" placeholder="Last Name" value="Smith">
+                                    <label for="lastName">Last Name *</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-floating">
+                            <input type="text" class="form-control" id="idNumber" placeholder="SA ID Number" 
+                                   value="8501015009087" onblur="validateIDNumber(this.value)">
+                            <label for="idNumber">SA ID Number *</label>
+                            <div id="id-validation" class="validation-message validation-success">
+                                ✅ Valid SA ID - Male, Age 39, Born 01 Jan 1985
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="tel" class="form-control" id="mobile" placeholder="Mobile" value="+27 82 123 4567">
+                                    <label for="mobile">Mobile Number *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="email" class="form-control" id="email" placeholder="Email" value="john.smith@email.com">
+                                    <label for="email">Email Address *</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h6 class="mt-4 mb-3">Physical Address</h6>
+                        <div class="form-floating">
+                            <input type="text" class="form-control" id="address1" placeholder="Street Address" value="123 Main Street">
+                            <label for="address1">Street Address *</label>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="suburb" placeholder="Suburb" value="Gardens">
+                                    <label for="suburb">Suburb *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="city" placeholder="City" value="Cape Town">
+                                    <label for="city">City *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <select class="form-select" id="province">
+                                        <option value="">Select Province</option>
+                                        <option value="EC">Eastern Cape</option>
+                                        <option value="FS">Free State</option>
+                                        <option value="GP">Gauteng</option>
+                                        <option value="KZN">KwaZulu-Natal</option>
+                                        <option value="LP">Limpopo</option>
+                                        <option value="MP">Mpumalanga</option>
+                                        <option value="NC">Northern Cape</option>
+                                        <option value="NW">North West</option>
+                                        <option value="WC" selected>Western Cape</option>
+                                    </select>
+                                    <label for="province">Province *</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <button class="btn btn-secondary" disabled>← Previous</button>
+                            <button class="btn btn-primary" onclick="nextStep()">Continue →</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Coverage Selection -->
+                    <div class="workflow-step" id="step-2">
+                        <h5 class="mb-3">Step 2: Choose Coverage</h5>
+                        <p class="text-muted">How much coverage does John need?</p>
+
+                        <div class="row g-3">
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card coverage-option" onclick="selectCoverage(10000, 45)">
+                                    <div class="card-body text-center">
+                                        <h4>R 10,000</h4>
+                                        <p class="text-muted mb-0">R 45/month</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card coverage-option selected border-primary" onclick="selectCoverage(25000, 98)">
+                                    <div class="card-body text-center">
+                                        <h4>R 25,000</h4>
+                                        <p class="text-muted mb-0">R 98/month</p>
+                                        <small class="badge bg-primary">Most Popular</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card coverage-option" onclick="selectCoverage(50000, 185)">
+                                    <div class="card-body text-center">
+                                        <h4>R 50,000</h4>
+                                        <p class="text-muted mb-0">R 185/month</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <h6>Payment Method</h6>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="paymentMethod" id="debitOrder" checked>
+                                <label class="form-check-label" for="debitOrder">
+                                    <strong>Debit Order (Recommended)</strong><br>
+                                    <small class="text-muted">Automatic monthly collection from your bank account</small>
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="paymentMethod" id="cashPayment">
+                                <label class="form-check-label" for="cashPayment">
+                                    <strong>Cash Payment</strong><br>
+                                    <small class="text-muted">Pay at designated collection points</small>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info mt-3">
+                            <small>
+                                <i class="fas fa-info-circle me-1"></i>
+                                6-month waiting period for natural death • Immediate cover for accidental death
+                            </small>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <button class="btn btn-secondary" onclick="prevStep()">← Previous</button>
+                            <button class="btn btn-primary" onclick="nextStep()">Continue →</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Health Questions -->
+                    <div class="workflow-step" id="step-3">
+                        <h5 class="mb-3">Step 3: Quick Health Check</h5>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Are you currently in good health?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="healthStatus" id="healthy" checked>
+                                <label class="form-check-label" for="healthy">
+                                    Yes, I'm healthy
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="healthStatus" id="concerns">
+                                <label class="form-check-label" for="concerns">
+                                    I have some health concerns
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Do you smoke or use tobacco?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="tobacco" id="noTobacco" checked>
+                                <label class="form-check-label" for="noTobacco">No</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="tobacco" id="yesTobacco">
+                                <label class="form-check-label" for="yesTobacco">Yes</label>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>Great news!</strong> Based on your answers, you qualify for standard rates with instant approval.
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <button class="btn btn-secondary" onclick="prevStep()">← Previous</button>
+                            <button class="btn btn-primary" onclick="nextStep()">Continue →</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Beneficiaries -->
+                    <div class="workflow-step" id="step-4">
+                        <h5 class="mb-3">Step 4: Beneficiaries</h5>
+                        <p class="text-muted">Who should receive the R25,000 when John passes away?</p>
+
+                        <h6>Primary Beneficiary</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="benName" placeholder="Full Name" value="Mary Smith">
+                                    <label for="benName">Full Name *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="benId" placeholder="ID Number" value="8206127890123">
+                                    <label for="benId">ID Number *</label>
+                                    <div class="validation-message validation-success">
+                                        ✅ Valid ID - Female, Age 42
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select" id="benRelationship">
+                                        <option value="spouse" selected>Spouse</option>
+                                        <option value="child">Child</option>
+                                        <option value="parent">Parent</option>
+                                        <option value="sibling">Sibling</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                    <label for="benRelationship">Relationship *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="number" class="form-control" id="benPercentage" placeholder="Percentage" value="100" min="1" max="100">
+                                    <label for="benPercentage">Share % *</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-floating">
+                            <input type="tel" class="form-control" id="benMobile" placeholder="Mobile" value="+27 82 987 6543">
+                            <label for="benMobile">Mobile Number *</label>
+                        </div>
+
+                        <div class="alert alert-success mt-3">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Total allocation: 100% ✅
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <button class="btn btn-secondary" onclick="prevStep()">← Previous</button>
+                            <button class="btn btn-primary" onclick="nextStep()">Continue →</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Payment Setup -->
+                    <div class="workflow-step" id="step-5">
+                        <h5 class="mb-3">Step 5: Payment Setup</h5>
+                        <p class="text-muted">Set up R98 monthly debit order</p>
+
+                        <h6>Bank Details</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-select" id="bank">
+                                        <option value="">Select Bank</option>
+                                        <option value="ABSA">ABSA Bank</option>
+                                        <option value="FNB" selected>First National Bank</option>
+                                        <option value="NEDBANK">Nedbank</option>
+                                        <option value="STANDARD">Standard Bank</option>
+                                        <option value="CAPITEC">Capitec Bank</option>
+                                    </select>
+                                    <label for="bank">Bank *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check-inline mt-3">
+                                    <input class="form-check-input" type="radio" name="accountType" id="cheque" checked>
+                                    <label class="form-check-label me-3" for="cheque">Cheque</label>
+                                    <input class="form-check-input" type="radio" name="accountType" id="savings">
+                                    <label class="form-check-label" for="savings">Savings</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="accountNumber" placeholder="Account Number" value="62123456789">
+                                    <label for="accountNumber">Account Number *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="branchCode" placeholder="Branch Code" value="250655">
+                                    <label for="branchCode">Branch Code *</label>
+                                    <div class="validation-message validation-success">
+                                        ✅ Rosebank Branch
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-floating">
+                            <select class="form-select" id="collectionDay">
+                                <option value="1" selected>1st of each month</option>
+                                <option value="15">15th of each month</option>
+                                <option value="25">25th of each month</option>
+                            </select>
+                            <label for="collectionDay">Collection Date *</label>
+                        </div>
+
+                        <div class="mt-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="debitAuth" checked>
+                                <label class="form-check-label" for="debitAuth">
+                                    I authorize Insurr to collect R98 monthly via debit order
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terms" checked>
+                                <label class="form-check-label" for="terms">
+                                    I agree to the terms and conditions
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <button class="btn btn-secondary" onclick="prevStep()">← Previous</button>
+                            <button class="btn btn-primary" onclick="nextStep()">Continue →</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 6: Review & Submit -->
+                    <div class="workflow-step" id="step-6">
+                        <h5 class="mb-3">Step 6: Review Application</h5>
+                        
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6><i class="fas fa-user me-2"></i>Customer</h6>
+                                        <p class="mb-2"><strong>John Smith</strong> (8501015009087)</p>
+                                        <p class="mb-2">+27 82 123 4567</p>
+                                        <p class="mb-2">john.smith@email.com</p>
+                                        <p class="mb-3">123 Main Street, Gardens, Cape Town, WC</p>
+
+                                        <h6><i class="fas fa-shield-alt me-2"></i>Coverage</h6>
+                                        <p class="mb-2">Death Benefit: <strong>R25,000</strong></p>
+                                        <p class="mb-2">Monthly Premium: <strong>R98.00</strong></p>
+                                        <p class="mb-3">Payment: Debit order on 1st</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6><i class="fas fa-users me-2"></i>Beneficiaries</h6>
+                                        <p class="mb-3">Mary Smith (Spouse) - 100%</p>
+
+                                        <h6><i class="fas fa-heartbeat me-2"></i>Health</h6>
+                                        <p class="mb-2">Status: Healthy, Non-smoker</p>
+                                        <p class="mb-3">Underwriting: <span class="badge bg-success">Approved - Standard rates</span></p>
+
+                                        <h6><i class="fas fa-credit-card me-2"></i>Payment</h6>
+                                        <p class="mb-2">FNB Cheque Account</p>
+                                        <p class="mb-2">Account: •••••456789</p>
+                                        <p class="mb-0">Collection: 1st of each month</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info mt-3">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>Next Steps:</strong>
+                                    <ul class="mb-0 mt-2">
+                                        <li>SMS confirmation sent to +27 82 123 4567</li>
+                                        <li>Policy documents emailed within 24 hours</li>
+                                        <li>First premium collected on 1 March 2024</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <button class="btn btn-success btn-lg" onclick="submitApplication()">
+                                        <i class="fas fa-check me-2"></i>Submit Application
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <button class="btn btn-secondary" onclick="prevStep()">← Previous</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bulk Operations Demo -->
+        <div id="bulk-demo" class="demo-section" style="display: none;">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-upload me-2"></i>
+                        Bulk Operations
+                        <button class="btn btn-light btn-sm float-end" onclick="showDemo('dashboard')">
+                            <i class="fas fa-arrow-left"></i> Back to Dashboard
+                        </button>
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-6 col-lg-4">
+                            <div class="action-card" onclick="showBulkImport('customers')">
+                                <span class="icon">👥</span>
+                                <h4>Import Customers</h4>
+                                <p>Add multiple customers from CSV with validation</p>
+                                <ul class="quick-actions">
+                                    <li>✓ Personal information</li>
+                                    <li>✓ Contact details</li>
+                                    <li>✓ Address validation</li>
+                                    <li>✓ FICA compliance</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <div class="action-card" onclick="showBulkImport('policies')">
+                                <span class="icon">📋</span>
+                                <h4>Import Policies</h4>
+                                <p>Create policies with beneficiaries and payments</p>
+                                <ul class="quick-actions">
+                                    <li>✓ Policy details</li>
+                                    <li>✓ Beneficiary setup</li>
+                                    <li>✓ Payment methods</li>
+                                    <li>✓ Health declarations</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <div class="action-card" onclick="showBulkImport('claims')">
+                                <span class="icon">💰</span>
+                                <h4>Import Claims</h4>
+                                <p>Process multiple claims with documentation</p>
+                                <ul class="quick-actions">
+                                    <li>✓ Death certificates</li>
+                                    <li>✓ Beneficiary details</li>
+                                    <li>✓ Cause validation</li>
+                                    <li>✓ Amount verification</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5">
+                        <h5>Recent Import History</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>File</th>
+                                        <th>Records</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><i class="fas fa-users me-1"></i> Customers</td>
+                                        <td>customer_batch_march.csv</td>
+                                        <td><strong>43</strong> success / <span class="text-danger">4</span> errors</td>
+                                        <td><span class="badge bg-success">Completed</span></td>
+                                        <td>2 hours ago</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary">View Details</button>
+                                            <button class="btn btn-sm btn-outline-danger">Download Errors</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="fas fa-file-alt me-1"></i> Policies</td>
+                                        <td>policies_renewal_batch.csv</td>
+                                        <td><strong>12</strong> success</td>
+                                        <td><span class="badge bg-success">Completed</span></td>
+                                        <td>Yesterday</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary">View Details</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="fas fa-money-bill me-1"></i> Claims</td>
+                                        <td>claims_february.csv</td>
+                                        <td><strong>8</strong> success / <span class="text-danger">2</span> errors</td>
+                                        <td><span class="badge bg-warning">Needs Review</span></td>
+                                        <td>2 days ago</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary">Review</button>
+                                            <button class="btn btn-sm btn-outline-danger">Download Errors</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Demo -->
+        <div id="mobile-demo" class="demo-section" style="display: none;">
+            <div class="text-center mb-4">
+                <h3>Mobile Interface</h3>
+                <p class="text-muted">Optimized for smartphones and tablets</p>
+                <button class="btn btn-outline-secondary" onclick="showDemo('dashboard')">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </button>
+            </div>
+            
+            <div class="demo-phone">
+                <div class="demo-phone-screen">
+                    <div class="text-center mb-3">
+                        <h5 class="mb-1">📱 Insurr</h5>
+                        <div class="badge bg-danger">3 notifications</div>
+                    </div>
+                    
+                    <p class="text-center text-muted mb-4">What do you want to do today?</p>
+                    
+                    <div class="d-grid gap-3">
+                        <div class="action-card text-center">
+                            <span class="icon">🏠</span>
+                            <h6>New Customer</h6>
+                            <p class="small text-muted mb-2">Quick application</p>
+                            <button class="btn btn-primary btn-sm">Tap to start →</button>
+                        </div>
+                        
+                        <div class="action-card text-center">
+                            <span class="icon">👤</span>
+                            <h6>Find Customer</h6>
+                            <p class="small text-muted mb-2">Search existing</p>
+                            <button class="btn btn-outline-primary btn-sm">Tap to search →</button>
+                        </div>
+                        
+                        <div class="action-card text-center">
+                            <span class="icon">💰</span>
+                            <h6>Process Claim</h6>
+                            <p class="small text-muted mb-2">Death benefits</p>
+                            <button class="btn btn-outline-primary btn-sm">Tap to start →</button>
+                        </div>
+                        
+                        <div class="action-card text-center">
+                            <span class="icon">📊</span>
+                            <h6>Quick Stats</h6>
+                            <div class="small text-muted">
+                                • 12 new today<br>
+                                • 3 claims pending<br>
+                                • 5 FICA reviews
+                            </div>
+                            <button class="btn btn-outline-primary btn-sm mt-2">View all →</button>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-body p-3">
+                                <h6>⚡ Quick Actions</h6>
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-outline-secondary btn-sm">Search by ID</button>
+                                    <button class="btn btn-outline-secondary btn-sm">Recent customers</button>
+                                    <button class="btn btn-outline-secondary btn-sm">Outstanding payments</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal fade" id="demoModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Demo Feature</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- Content will be loaded here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentStep = 1;
+        const totalSteps = 6;
+
+        function showDemo(section) {
+            // Hide all sections
+            document.querySelectorAll('.demo-section').forEach(el => el.style.display = 'none');
+            
+            // Show selected section
+            document.getElementById(section + '-demo').style.display = 'block';
+            
+            // Reset workflow if showing workflow
+            if (section === 'workflow') {
+                currentStep = 1;
+                updateWorkflowProgress();
+            }
+        }
+
+        function updateWorkflowProgress() {
+            // Update progress bar
+            const progressPercentage = (currentStep / totalSteps) * 100;
+            document.getElementById('progress-fill').style.width = progressPercentage + '%';
+            document.getElementById('current-step').textContent = currentStep;
+            
+            // Show/hide steps
+            document.querySelectorAll('.workflow-step').forEach((step, index) => {
+                step.classList.toggle('active', index + 1 === currentStep);
+            });
+        }
+
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateWorkflowProgress();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateWorkflowProgress();
+            }
+        }
+
+        function validateIDNumber(idNumber) {
+            const validation = document.getElementById('id-validation');
+            if (idNumber === '8501015009087') {
+                validation.className = 'validation-message validation-success';
+                validation.innerHTML = '✅ Valid SA ID - Male, Age 39, Born 01 Jan 1985';
+            } else if (idNumber.length === 13) {
+                validation.className = 'validation-message validation-error';
+                validation.innerHTML = '❌ Invalid ID number format';
+            } else {
+                validation.innerHTML = '';
+            }
+        }
+
+        function selectCoverage(amount, premium) {
+            // Remove previous selection
+            document.querySelectorAll('.coverage-option').forEach(el => {
+                el.classList.remove('selected', 'border-primary');
+            });
+            
+            // Add selection to clicked option
+            event.currentTarget.classList.add('selected', 'border-primary');
+        }
+
+        function submitApplication() {
+            alert('🎉 Application submitted successfully!\n\nPolicy Number: FUN20240156\nCustomer: John Smith\nCoverage: R25,000\nPremium: R98/month\n\nSMS and email confirmations sent.');
+            showDemo('dashboard');
+        }
+
+        function showModal(title, content) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').innerHTML = content;
+            new bootstrap.Modal(document.getElementById('demoModal')).show();
+        }
+
+        function showCustomerSearch() {
+            showModal('Customer Search', `
+                <div class="mb-3">
+                    <label class="form-label">Search by:</label>
+                    <div class="input-group">
+                        <select class="form-select" style="max-width: 150px;">
+                            <option>ID Number</option>
+                            <option>Policy Number</option>
+                            <option>Name</option>
+                            <option>Mobile</option>
+                        </select>
+                        <input type="text" class="form-control" placeholder="Enter search term...">
+                        <button class="btn btn-primary">Search</button>
+                    </div>
+                </div>
+                <h6>Recent Customers:</h6>
+                <ul class="list-group">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>John Smith - 8501015009087</span>
+                        <button class="btn btn-sm btn-primary">View</button>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Mary Johnson - 7806123456789</span>
+                        <button class="btn btn-sm btn-primary">View</button>
+                    </li>
+                </ul>
+            `);
+        }
+
+        function showQuickQuote() {
+            showModal('Quick Quote Calculator', `
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Age</label>
+                            <input type="number" class="form-control" value="35" min="18" max="75">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Gender</label>
+                            <select class="form-select">
+                                <option>Male</option>
+                                <option>Female</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Coverage</label>
+                            <select class="form-select">
+                                <option>R 10,000</option>
+                                <option selected>R 25,000</option>
+                                <option>R 50,000</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tobacco Use</label>
+                            <select class="form-select">
+                                <option selected>No</option>
+                                <option>Yes</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="alert alert-info">
+                    <h5>Your Quote</h5>
+                    <p><strong>Coverage:</strong> R 25,000</p>
+                    <p><strong>Monthly Premium:</strong> R 98.00</p>
+                    <p><strong>Annual Premium:</strong> R 1,176.00</p>
+                    <hr>
+                    <small>• 6-month waiting period for natural death<br>• Immediate cover for accidental death</small>
+                </div>
+                <button class="btn btn-success w-100" onclick="alert('Starting application with quote data...')">Start Application</button>
+            `);
+        }
+
+        function showBulkImport(type) {
+            const content = {
+                customers: `
+                    <h6>Import Customers - Step 1</h6>
+                    <div class="mb-3">
+                        <button class="btn btn-outline-primary">📥 Download CSV Template</button>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Upload CSV File</label>
+                        <input type="file" class="form-control" accept=".csv">
+                    </div>
+                    <div class="alert alert-info">
+                        <strong>Required fields:</strong> First Name, Last Name, SA ID Number, Mobile, Email, Address
+                    </div>
+                    <button class="btn btn-primary">Upload & Validate</button>
+                `,
+                policies: `
+                    <h6>Import Policies - Step 1</h6>
+                    <div class="mb-3">
+                        <button class="btn btn-outline-primary">📥 Download CSV Template</button>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Upload CSV File</label>
+                        <input type="file" class="form-control" accept=".csv">
+                    </div>
+                    <div class="alert alert-info">
+                        <strong>Required fields:</strong> Customer ID, Product Code, Coverage Amount, Beneficiary Details
+                    </div>
+                    <button class="btn btn-primary">Upload & Validate</button>
+                `,
+                claims: `
+                    <h6>Import Claims - Step 1</h6>
+                    <div class="mb-3">
+                        <button class="btn btn-outline-primary">📥 Download CSV Template</button>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Upload CSV File</label>
+                        <input type="file" class="form-control" accept=".csv">
+                    </div>
+                    <div class="alert alert-info">
+                        <strong>Required fields:</strong> Policy Number, Date of Death, Cause, Claim Amount
+                    </div>
+                    <button class="btn btn-primary">Upload & Validate</button>
+                `
+            };
+            
+            showModal(`Bulk Import ${type.charAt(0).toUpperCase() + type.slice(1)}`, content[type]);
+        }
+
+        // Initialize with dashboard
+        showDemo('dashboard');
+    </script>
+</body>
+</html>

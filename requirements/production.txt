@@ -1,0 +1,53 @@
+# Production requirements for Insurr Platform
+# These packages are needed for production deployment
+
+-r base.txt
+
+# Production web server
+gunicorn==21.2.0
+uvicorn==0.24.0
+
+# Monitoring and logging
+sentry-sdk==1.38.0
+django-health-check==3.17.0
+
+# Security
+django-csp==3.7
+django-permissions-policy==4.17.0
+
+# Performance
+django-compressor==4.4
+django-htmlmin==0.11.0
+
+# Database connection pooling
+psycopg2-pool==1.1
+
+# Caching
+django-cachalot==2.6.1
+
+# Background job monitoring
+flower==2.0.1
+
+# System monitoring
+psutil==5.9.6
+
+# SSL and HTTPS
+certifi==2023.11.17
+
+# Static file serving
+whitenoise==6.6.0
+
+# Email backend (production)
+django-anymail==10.2
+
+# Rate limiting
+django-ratelimit==4.1.0
+
+# Geographic data (if needed)
+geoip2==4.7.0
+
+# Backup utilities
+django-dbbackup==4.0.2
+
+# Time zone handling
+pytz==2023.3.post1

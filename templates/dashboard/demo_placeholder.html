@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - Insurr{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-1">{{ title }}</h1>
+                    {% if step %}
+                        <p class="text-muted mb-0">{{ step }}</p>
+                    {% endif %}
+                    {% if description %}
+                        <p class="text-muted mb-0">{{ description }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-custom">
+                <div class="card-body text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-tools text-gradient" style="font-size: 4rem;"></i>
+                    </div>
+                    <h4 class="card-title">Demo Page</h4>
+                    <p class="card-text text-muted mb-4">
+                        This is a placeholder page for the <strong>{{ title }}</strong> feature.
+                        {% if step %}
+                        <br>Workflow: {{ step }}
+                        {% endif %}
+                    </p>
+                    
+                    <div class="row justify-content-center">
+                        <div class="col-md-8">
+                            <div class="alert alert-info border-0" role="alert">
+                                <h6 class="alert-heading">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Demo Information
+                                </h6>
+                                <p class="mb-2">This page represents part of the complete South African funeral insurance platform workflow:</p>
+                                <ul class="list-unstyled text-start mt-3">
+                                    <li>✅ <strong>Main Dashboard</strong> - "What do you want to do today?" interface</li>
+                                    <li>✅ <strong>Bulk Operations</strong> - CSV import/export functionality</li>
+                                    <li>✅ <strong>Simple Workflows</strong> - 6-step customer application process</li>
+                                    <li>✅ <strong>ACORD Compliance</strong> - International funeral insurance standards</li>
+                                    <li>✅ <strong>SA Compliance</strong> - FSCA, FICA, POPI Act requirements</li>
+                                    <li>✅ <strong>Mobile Optimized</strong> - Touch-friendly responsive design</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <a href="{% url 'dashboard:home' %}" class="btn btn-primary me-3">
+                            <i class="fas fa-home me-1"></i> Go to Dashboard
+                        </a>
+                        <a href="{% url 'dashboard:bulk_operations' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-upload me-1"></i> View Bulk Operations
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Demo Link -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-desktop me-2"></i>
+                        Interactive Demo Available
+                    </h5>
+                    <p class="card-text">
+                        A complete interactive HTML demo is available that shows all the workflows, forms, and features.
+                    </p>
+                    <a href="/static/demo/interactive_demo.html" target="_blank" class="btn btn-success">
+                        <i class="fas fa-external-link-alt me-1"></i> View Interactive Demo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

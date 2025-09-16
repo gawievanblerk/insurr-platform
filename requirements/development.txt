@@ -1,0 +1,75 @@
+# Development requirements for Insurr Platform
+# These packages are only needed during development
+
+-r base.txt
+
+# Development and debugging
+django-debug-toolbar==4.2.0
+django-extensions==3.2.3
+ipython==8.17.2
+ipdb==0.13.13
+
+# Testing
+pytest==7.4.3
+pytest-django==4.7.0
+pytest-cov==4.1.0
+pytest-mock==3.12.0
+pytest-xdist==3.4.0
+factory-boy==3.3.0
+faker==20.1.0
+model-bakery==1.17.0
+
+# Load Testing
+locust==2.17.0
+
+# Code Quality
+black==23.11.0
+isort==5.12.0
+flake8==6.1.0
+flake8-django==1.4
+pylint==3.0.3
+pylint-django==2.5.5
+mypy==1.7.1
+django-stubs==4.2.6
+
+# Documentation
+Sphinx==7.2.6
+sphinx-rtd-theme==1.3.0
+
+# Pre-commit hooks
+pre-commit==3.5.0
+
+# Database tools
+django-dbbackup==4.0.2
+
+# Development server enhancements
+django-livereload-server==0.4
+
+# Environment management
+pip-tools==7.3.0
+
+# Performance profiling
+django-silk==5.0.4
+memory-profiler==0.61.0
+
+# API Testing
+httpie==3.2.2
+
+# Development utilities
+watchdog==3.0.0
+django-seed==0.3.1
+
+# Static Analysis
+bandit==1.7.5
+safety==2.3.5
+
+# Documentation generators
+django-doc==0.1.0
+
+# Mock services
+responses==0.24.1
+freezegun==1.2.2
+
+# Development workflow
+invoke==2.2.0
+fabric==3.2.2

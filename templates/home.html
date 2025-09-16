@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurr Platform</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            padding: 50px 0;
+        }
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 50px 0;
+        }
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .feature-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+        .feature-card p {
+            opacity: 0.9;
+        }
+        .cta-section {
+            text-align: center;
+            padding: 50px 0;
+        }
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            margin: 10px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+        }
+        .btn-primary:hover {
+            background: white;
+            color: #667eea;
+        }
+        .status {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #4CAF50;
+            border-radius: 50%;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏢 Insurr Platform</h1>
+            <p>Enterprise-level Insurance Management System</p>
+            <div class="status">
+                <span class="status-indicator"></span>
+                <strong>System Status: Online</strong> - Demo Environment Ready
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature-card">
+                <h3>👤 Customer Portal</h3>
+                <p>Self-service portal for policy management, premium payments, and document access</p>
+            </div>
+            <div class="feature-card">
+                <h3>📋 Claims Processing</h3>
+                <p>End-to-end claims workflow with document management and automated processing</p>
+            </div>
+            <div class="feature-card">
+                <h3>📄 Document Management</h3>
+                <p>OCR processing, auto-classification, and secure document storage</p>
+            </div>
+            <div class="feature-card">
+                <h3>💳 Payment Integration</h3>
+                <p>Premium collections with payment gateway integration</p>
+            </div>
+            <div class="feature-card">
+                <h3>📊 Analytics & Reporting</h3>
+                <p>Business intelligence and customer insights dashboard</p>
+            </div>
+            <div class="feature-card">
+                <h3>🔐 Security & Compliance</h3>
+                <p>Multi-factor authentication and comprehensive audit logging</p>
+            </div>
+        </div>
+
+        <div class="cta-section">
+            <h2>Quick Access</h2>
+            <a href="/admin/" class="btn btn-primary">Admin Panel (Demo Login)</a>
+            <a href="/api/" class="btn btn-primary">API Info</a>
+            <div style="margin-top: 20px; opacity: 0.9;">
+                <small>
+                    <strong>Demo Credentials:</strong><br>
+                    Username: <code>admin</code> | Password: <code>admin123</code>
+                </small>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 50px; opacity: 0.8;">
+            <h3>🛠 Technology Stack</h3>
+            <p>Django 4.2+ • Python 3.9+ • REST Framework • SQLite (Development)</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,504 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - What do you want to do today?{% endblock %}
+
+{% block extra_head %}
+<style>
+.action-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 24px;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+    display: block;
+    height: 100%;
+}
+
+.action-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    text-decoration: none;
+    color: inherit;
+    border-color: #007bff;
+}
+
+.action-card .icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    display: block;
+}
+
+.action-card h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #1a1a1a;
+}
+
+.action-card p {
+    color: #666;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.quick-actions {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.quick-actions li {
+    padding: 6px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.quick-actions li:last-child {
+    border-bottom: none;
+}
+
+.quick-actions a {
+    color: #007bff;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.quick-actions a:hover {
+    text-decoration: underline;
+}
+
+.primary-card {
+    min-height: 200px;
+}
+
+.secondary-card {
+    min-height: 160px;
+}
+
+.urgent-badge {
+    background: #dc3545;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 32px;
+    font-weight: bold;
+    display: block;
+}
+
+.stat-label {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+@media (max-width: 768px) {
+    .action-card {
+        padding: 16px;
+        text-align: center;
+    }
+    
+    .action-card .icon {
+        font-size: 36px;
+        margin-bottom: 12px;
+    }
+    
+    .primary-card, .secondary-card {
+        min-height: auto;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h3 mb-0">Good {% now "A" %}{% if user and user.is_authenticated %}, {{ user.get_full_name|default:user.username }}{% endif %}!</h1>
+            <p class="text-muted">What do you want to do today?</p>
+        </div>
+    </div>
+
+    <!-- Urgent Tasks Alert -->
+    {% if urgent_tasks %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-warning border-0 shadow-sm">
+                <h5 class="alert-heading d-flex align-items-center">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Urgent Tasks Require Attention
+                </h5>
+                <div class="row">
+                    {% for task in urgent_tasks %}
+                    <div class="col-md-6 col-lg-4 mb-2">
+                        <a href="{{ task.url }}" class="text-decoration-none">
+                            <div class="d-flex align-items-center">
+                                <span class="urgent-badge me-2">{{ task.count }}</span>
+                                <div>
+                                    <div class="fw-bold">{{ task.title }}</div>
+                                    <small class="text-muted">{{ task.action }}</small>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Today's Stats -->
+    <div class="stats-grid mb-4">
+        <div class="stat-card">
+            <span class="stat-value">{{ today_stats.new_customers }}</span>
+            <span class="stat-label">New Customers Today</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ today_stats.new_policies }}</span>
+            <span class="stat-label">Policies Created</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ today_stats.claims_pending }}</span>
+            <span class="stat-label">Claims Pending</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ today_stats.fica_reviews_due }}</span>
+            <span class="stat-label">FICA Reviews Due</span>
+        </div>
+    </div>
+
+    <!-- Primary Action Cards -->
+    <div class="row g-4 mb-4">
+        <!-- New Customer -->
+        <div class="col-md-6 col-lg-3">
+            <a href="{% url 'dashboard:new_customer_start' %}" class="action-card primary-card">
+                <span class="icon">🏠</span>
+                <h3>New Customer</h3>
+                <p>Add a new customer and create their first funeral policy</p>
+                <ul class="quick-actions">
+                    <li><a href="{% url 'dashboard:new_customer_start' %}">Start New Application</a></li>
+                    <li><a href="{% url 'dashboard:bulk_import_customers' %}">Import Customer Data</a></li>
+                    <li><a href="#" onclick="quickQuote()">Quick Quote</a></li>
+                </ul>
+            </a>
+        </div>
+
+        <!-- Existing Customer -->
+        <div class="col-md-6 col-lg-3">
+            <a href="{% url 'dashboard:customer_search' %}" class="action-card primary-card">
+                <span class="icon">👤</span>
+                <h3>Existing Customer</h3>
+                <p>Find and work with existing customers</p>
+                <ul class="quick-actions">
+                    <li><a href="{% url 'dashboard:customer_search' %}">Search Customer</a></li>
+                    <li><a href="#" onclick="showRecentCustomers()">Recent Customers</a></li>
+                    <li><a href="{% url 'dashboard:customer_search' %}?filter=fica_due">FICA Reviews Due</a></li>
+                </ul>
+            </a>
+        </div>
+
+        <!-- Claims -->
+        <div class="col-md-6 col-lg-3">
+            <a href="{% url 'dashboard:claims_dashboard' %}" class="action-card primary-card">
+                <span class="icon">💰</span>
+                <h3>Claims</h3>
+                <p>Process death benefit claims</p>
+                <ul class="quick-actions">
+                    <li><a href="{% url 'dashboard:new_claim' %}">New Claim</a></li>
+                    <li><a href="{% url 'dashboard:claims_dashboard' %}">Pending Claims 
+                        {% if today_stats.claims_pending %}<span class="badge bg-danger">{{ today_stats.claims_pending }}</span>{% endif %}
+                    </a></li>
+                    <li><a href="{% url 'dashboard:claims_dashboard' %}?filter=review">Claims Due for Review</a></li>
+                </ul>
+            </a>
+        </div>
+
+        <!-- Reports & Admin -->
+        <div class="col-md-6 col-lg-3">
+            <a href="{% url 'dashboard:reports' %}" class="action-card primary-card">
+                <span class="icon">📊</span>
+                <h3>Reports & Admin</h3>
+                <p>View reports and administrative tasks</p>
+                <ul class="quick-actions">
+                    <li><a href="{% url 'dashboard:reports' %}">Today's Summary</a></li>
+                    <li><a href="{% url 'dashboard:bulk_operations' %}">Bulk Operations</a></li>
+                    <li><a href="{% url 'dashboard:regulatory_reports' %}">Regulatory Reports</a></li>
+                </ul>
+            </a>
+        </div>
+    </div>
+
+    <!-- Secondary Action Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-4">
+            <div class="action-card secondary-card">
+                <span class="icon">⚡</span>
+                <h4>Quick Tasks</h4>
+                <ul class="quick-actions">
+                    <li><a href="#" onclick="quickSearch('id')">Search by ID Number</a></li>
+                    <li><a href="#" onclick="quickSearch('policy')">Search by Policy Number</a></li>
+                    <li><a href="{% url 'dashboard:outstanding_payments' %}">Outstanding Payments</a></li>
+                    <li><a href="{% url 'dashboard:renewal_due' %}">Policies Due for Renewal</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="action-card secondary-card">
+                <span class="icon">📈</span>
+                <h4>My Performance</h4>
+                <ul class="quick-actions">
+                    <li>Policies Sold This Month: <strong>23</strong></li>
+                    <li>Commission Earned: <strong>R 8,450</strong></li>
+                    <li>Customer Satisfaction: <strong>4.8/5</strong></li>
+                    <li><a href="{% url 'dashboard:my_performance' %}">View Full Report</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="action-card secondary-card">
+                <span class="icon">👥</span>
+                <h4>Recent Customers</h4>
+                <ul class="quick-actions">
+                    {% for customer in recent_customers %}
+                    <li>
+                        <a href="{% url 'dashboard:customer_profile' customer.id %}">
+                            {{ customer.full_name }} - {{ customer.sa_id_number|slice:"-4" }}
+                        </a>
+                    </li>
+                    {% empty %}
+                    <li>No recent customers</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Search Modal -->
+<div class="modal fade" id="quickSearchModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Quick Search</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="quickSearchForm">
+                    <div class="mb-3">
+                        <label class="form-label">Search Type</label>
+                        <select class="form-select" id="searchType" name="type">
+                            <option value="id">ID Number</option>
+                            <option value="policy">Policy Number</option>
+                            <option value="name">Name</option>
+                            <option value="mobile">Mobile Number</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Search Term</label>
+                        <input type="text" class="form-control" id="searchTerm" name="q" 
+                               placeholder="Enter search term..." autocomplete="off">
+                    </div>
+                    <div id="searchResults" class="mb-3" style="display: none;">
+                        <!-- Results will be loaded here -->
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="performQuickSearch()">Search</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Quote Modal -->
+<div class="modal fade" id="quickQuoteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Quick Quote</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="quickQuoteForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Age</label>
+                            <input type="number" class="form-control" id="quoteAge" min="18" max="75" value="35">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Gender</label>
+                            <select class="form-select" id="quoteGender">
+                                <option value="M">Male</option>
+                                <option value="F">Female</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Coverage Amount</label>
+                        <select class="form-select" id="quoteCoverage">
+                            <option value="10000">R 10,000</option>
+                            <option value="25000" selected>R 25,000</option>
+                            <option value="50000">R 50,000</option>
+                            <option value="75000">R 75,000</option>
+                            <option value="100000">R 100,000</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tobacco Use</label>
+                        <select class="form-select" id="quoteTobacco">
+                            <option value="false">No</option>
+                            <option value="true">Yes</option>
+                        </select>
+                    </div>
+                    <div id="quoteResult" class="alert alert-info" style="display: none;">
+                        <!-- Quote result will appear here -->
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="calculateQuote()">Calculate Quote</button>
+                <button type="button" class="btn btn-success" onclick="startApplicationFromQuote()" style="display: none;" id="startAppBtn">Start Application</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Quick search functionality
+function quickSearch(type = '') {
+    const modal = new bootstrap.Modal(document.getElementById('quickSearchModal'));
+    if (type) {
+        document.getElementById('searchType').value = type;
+    }
+    modal.show();
+    
+    // Focus on search input when modal opens
+    document.getElementById('quickSearchModal').addEventListener('shown.bs.modal', function () {
+        document.getElementById('searchTerm').focus();
+    });
+}
+
+function performQuickSearch() {
+    const type = document.getElementById('searchType').value;
+    const term = document.getElementById('searchTerm').value.trim();
+    
+    if (!term) {
+        alert('Please enter a search term');
+        return;
+    }
+    
+    // Redirect to search page with parameters
+    window.location.href = `/dashboard/customers/search/?type=${type}&q=${encodeURIComponent(term)}`;
+}
+
+// Quick quote functionality
+function quickQuote() {
+    const modal = new bootstrap.Modal(document.getElementById('quickQuoteModal'));
+    modal.show();
+}
+
+function calculateQuote() {
+    const age = parseInt(document.getElementById('quoteAge').value);
+    const gender = document.getElementById('quoteGender').value;
+    const coverage = parseInt(document.getElementById('quoteCoverage').value);
+    const tobacco = document.getElementById('quoteTobacco').value === 'true';
+    
+    // Simple premium calculation
+    let baseRate = 4.50; // R4.50 per R1000 coverage
+    let ageFactor = 1 + ((age - 25) * 0.02); // 2% increase per year over 25
+    let genderFactor = gender === 'F' ? 0.95 : 1.0; // 5% discount for females
+    let tobaccoFactor = tobacco ? 1.5 : 1.0; // 50% increase for tobacco users
+    
+    let monthlyPremium = (coverage / 1000) * baseRate * ageFactor * genderFactor * tobaccoFactor;
+    monthlyPremium = Math.round(monthlyPremium * 100) / 100; // Round to 2 decimal places
+    
+    const resultDiv = document.getElementById('quoteResult');
+    resultDiv.innerHTML = `
+        <h5>Your Quote</h5>
+        <p><strong>Coverage:</strong> R ${coverage.toLocaleString()}</p>
+        <p><strong>Monthly Premium:</strong> R ${monthlyPremium.toFixed(2)}</p>
+        <p><strong>Annual Premium:</strong> R ${(monthlyPremium * 12).toFixed(2)}</p>
+        <hr>
+        <small class="text-muted">
+            • 6-month waiting period for natural death<br>
+            • Immediate cover for accidental death<br>
+            • 30-day free-look period
+        </small>
+    `;
+    resultDiv.style.display = 'block';
+    document.getElementById('startAppBtn').style.display = 'inline-block';
+}
+
+function startApplicationFromQuote() {
+    // Store quote data and redirect to application
+    const quoteData = {
+        age: document.getElementById('quoteAge').value,
+        gender: document.getElementById('quoteGender').value,
+        coverage: document.getElementById('quoteCoverage').value,
+        tobacco: document.getElementById('quoteTobacco').value
+    };
+    
+    sessionStorage.setItem('quoteData', JSON.stringify(quoteData));
+    window.location.href = '/dashboard/new-customer/start/';
+}
+
+// Show recent customers
+function showRecentCustomers() {
+    // This would typically load a modal or sidebar with recent customers
+    window.location.href = '/dashboard/customers/search/?recent=true';
+}
+
+// Enter key support for quick search
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('searchTerm').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            performQuickSearch();
+        }
+    });
+});
+
+// Auto-focus and real-time search for search term
+let searchTimeout;
+document.getElementById('searchTerm').addEventListener('input', function() {
+    clearTimeout(searchTimeout);
+    const term = this.value.trim();
+    
+    if (term.length >= 3) {
+        searchTimeout = setTimeout(() => {
+            // Implement real-time search suggestions here
+            console.log('Searching for:', term);
+        }, 300);
+    }
+});
+</script>
+{% endblock %}
