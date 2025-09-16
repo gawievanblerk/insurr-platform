@@ -212,3 +212,52 @@ docs/site/
 .env.development.local
 .env.test.local
 .env.production.local
+
+# Insurr Platform specific
+cookies.txt
+debug_scripts/
+test_data/
+sample_data/
+
+# AWS credentials
+.aws/
+
+# Redis dumps
+dump.rdb
+
+# Celery beat schedule
+celerybeat-schedule.*
+
+# Local database files
+*.sqlite3
+
+# MinIO data
+minio_data/
+
+# LocalStack data
+localstack_data/
+
+# Elasticsearch data
+elasticsearch_data/
+
+# User uploads (development)
+media/uploads/
+media/tenant_logos/
+
+# Generated reports
+reports/generated/
+reports/temp/
+
+# Audit logs
+logs/audit/
+
+# Insurance specific temp files
+policies/temp/
+claims/temp/
+underwriting/temp/
+
+# Performance test results
+load_test_results/
+
+# Security scan results
+security_scan_results/

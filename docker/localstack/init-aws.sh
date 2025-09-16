@@ -25,9 +25,9 @@ wait_for_service() {
 
 # Create S3 buckets
 echo "📦 Creating S3 buckets..."
-awslocal s3 mb s3://kga-insurance-documents
-awslocal s3 mb s3://kga-insurance-backups
-awslocal s3 mb s3://kga-insurance-logs
+awslocal s3 mb s3://insurr-documents
+awslocal s3 mb s3://insurr-backups
+awslocal s3 mb s3://insurr-logs
 
 # Set bucket policies for public read on documents bucket
 echo "🔐 Setting bucket policies..."
@@ -40,31 +40,31 @@ cat > /tmp/bucket-policy.json << EOF
             "Effect": "Allow",
             "Principal": "*",
             "Action": "s3:GetObject",
-            "Resource": "arn:aws:s3:::kga-insurance-documents/*"
+            "Resource": "arn:aws:s3:::insurr-documents/*"
         }
     ]
 }
 EOF
 
-awslocal s3api put-bucket-policy --bucket kga-insurance-documents --policy file:///tmp/bucket-policy.json
+awslocal s3api put-bucket-policy --bucket insurr-documents --policy file:///tmp/bucket-policy.json
 
 # Create SQS queues
 echo "📬 Creating SQS queues..."
-awslocal sqs create-queue --queue-name kga-document-processing
-awslocal sqs create-queue --queue-name kga-email-notifications
-awslocal sqs create-queue --queue-name kga-sms-notifications
-awslocal sqs create-queue --queue-name kga-payment-processing
+awslocal sqs create-queue --queue-name insurr-document-processing
+awslocal sqs create-queue --queue-name insurr-email-notifications
+awslocal sqs create-queue --queue-name insurr-sms-notifications
+awslocal sqs create-queue --queue-name insurr-payment-processing
 
 # Create SNS topics
 echo "📢 Creating SNS topics..."
-awslocal sns create-topic --name kga-policy-updates
-awslocal sns create-topic --name kga-claim-notifications
-awslocal sns create-topic --name kga-payment-alerts
+awslocal sns create-topic --name insurr-policy-updates
+awslocal sns create-topic --name insurr-claim-notifications
+awslocal sns create-topic --name insurr-payment-alerts
 
 # Create DynamoDB tables
 echo "🗄️  Creating DynamoDB tables..."
 awslocal dynamodb create-table \
-    --table-name kga-user-sessions \
+    --table-name insurr-user-sessions \
     --attribute-definitions \
         AttributeName=session_id,AttributeType=S \
     --key-schema \
@@ -73,7 +73,7 @@ awslocal dynamodb create-table \
         ReadCapacityUnits=5,WriteCapacityUnits=5
 
 awslocal dynamodb create-table \
-    --table-name kga-audit-logs \
+    --table-name insurr-audit-logs \
     --attribute-definitions \
         AttributeName=log_id,AttributeType=S \
         AttributeName=timestamp,AttributeType=S \
@@ -104,7 +104,7 @@ cd /tmp && zip lambda-function.zip lambda-function.py
 
 # Create Lambda function
 awslocal lambda create-function \
-    --function-name kga-document-processor \
+    --function-name insurr-document-processor \
     --runtime python3.9 \
     --role arn:aws:iam::000000000000:role/lambda-role \
     --handler lambda-function.lambda_handler \
@@ -112,7 +112,7 @@ awslocal lambda create-function \
 
 # Create API Gateway
 echo "🌐 Creating API Gateway..."
-API_ID=$(awslocal apigateway create-rest-api --name kga-insurance-api --query 'id' --output text)
+API_ID=$(awslocal apigateway create-rest-api --name insurr-api --query 'id' --output text)
 RESOURCE_ID=$(awslocal apigateway get-resources --rest-api-id $API_ID --query 'items[0].id' --output text)
 
 # Create a resource and method
@@ -124,12 +124,12 @@ awslocal apigateway put-method --rest-api-id $API_ID --resource-id $NEW_RESOURCE
 echo "✅ LocalStack AWS services initialization completed!"
 echo ""
 echo "📋 Available services:"
-echo "   • S3 buckets: kga-insurance-documents, kga-insurance-backups, kga-insurance-logs"
-echo "   • SQS queues: kga-document-processing, kga-email-notifications, kga-sms-notifications, kga-payment-processing"
-echo "   • SNS topics: kga-policy-updates, kga-claim-notifications, kga-payment-alerts"
-echo "   • DynamoDB tables: kga-user-sessions, kga-audit-logs"
-echo "   • Lambda functions: kga-document-processor"
-echo "   • API Gateway: kga-insurance-api"
+echo "   • S3 buckets: insurr-documents, insurr-backups, insurr-logs"
+echo "   • SQS queues: insurr-document-processing, insurr-email-notifications, insurr-sms-notifications, insurr-payment-processing"
+echo "   • SNS topics: insurr-policy-updates, insurr-claim-notifications, insurr-payment-alerts"
+echo "   • DynamoDB tables: insurr-user-sessions, insurr-audit-logs"
+echo "   • Lambda functions: insurr-document-processor"
+echo "   • API Gateway: insurr-api"
 echo ""
 echo "🌐 LocalStack Dashboard: http://localhost:4566"
 echo "📊 Access services via AWS CLI with --endpoint-url=http://localhost:4566"

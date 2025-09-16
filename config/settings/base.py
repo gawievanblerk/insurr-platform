@@ -34,6 +34,7 @@ THIRD_PARTY_APPS = [
 ]
 
 LOCAL_APPS = [
+    'apps.tenants',
     'apps.accounts',
     'apps.policies',
     'apps.claims',
@@ -52,6 +53,8 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'apps.tenants.middleware.TenantMiddleware',
+    'apps.tenants.middleware.TenantContextMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -119,6 +122,25 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Multi-tenant settings
+TENANT_MAIN_DOMAIN = os.environ.get('TENANT_MAIN_DOMAIN', 'localhost')
+TENANT_REQUIRE_TENANT = os.environ.get('TENANT_REQUIRE_TENANT', 'False').lower() == 'true'
+
+# Database router for multi-tenancy
+DATABASE_ROUTERS = ['apps.tenants.middleware.TenantDatabaseRouter']
+
+# Cache configuration for tenant lookup
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'unique-snowflake',
+        'TIMEOUT': 300,  # 5 minutes
+        'OPTIONS': {
+            'MAX_ENTRIES': 1000,
+        }
+    }
+}
 
 # REST Framework
 REST_FRAMEWORK = {

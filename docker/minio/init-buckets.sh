@@ -13,12 +13,12 @@ mc alias set minio http://minio:9000 minioadmin minioadmin123
 echo "📦 Creating S3 buckets..."
 
 # Create buckets
-mc mb minio/kga-insurance-documents --ignore-existing
-mc mb minio/kga-insurance-backups --ignore-existing
-mc mb minio/kga-insurance-logs --ignore-existing
-mc mb minio/kga-policy-documents --ignore-existing
-mc mb minio/kga-claim-documents --ignore-existing
-mc mb minio/kga-user-avatars --ignore-existing
+mc mb minio/insurr-documents --ignore-existing
+mc mb minio/insurr-backups --ignore-existing
+mc mb minio/insurr-logs --ignore-existing
+mc mb minio/insurr-policy-documents --ignore-existing
+mc mb minio/insurr-claim-documents --ignore-existing
+mc mb minio/insurr-user-avatars --ignore-existing
 
 echo "🔐 Setting bucket policies..."
 
@@ -33,13 +33,13 @@ cat > /tmp/documents-policy.json << EOF
                 "AWS": ["*"]
             },
             "Action": ["s3:GetObject"],
-            "Resource": ["arn:aws:s3:::kga-insurance-documents/*"]
+            "Resource": ["arn:aws:s3:::insurr-documents/*"]
         }
     ]
 }
 EOF
 
-mc policy set-json /tmp/documents-policy.json minio/kga-insurance-documents
+mc policy set-json /tmp/documents-policy.json minio/insurr-documents
 
 # Set policy for user avatars (public read)
 cat > /tmp/avatars-policy.json << EOF
@@ -52,36 +52,36 @@ cat > /tmp/avatars-policy.json << EOF
                 "AWS": ["*"]
             },
             "Action": ["s3:GetObject"],
-            "Resource": ["arn:aws:s3:::kga-user-avatars/*"]
+            "Resource": ["arn:aws:s3:::insurr-user-avatars/*"]
         }
     ]
 }
 EOF
 
-mc policy set-json /tmp/avatars-policy.json minio/kga-user-avatars
+mc policy set-json /tmp/avatars-policy.json minio/insurr-user-avatars
 
 echo "📁 Creating folder structure..."
 
 # Create folder structure in buckets
-mc cp /dev/null minio/kga-policy-documents/.keep
-mc cp /dev/null minio/kga-claim-documents/.keep
-mc cp /dev/null minio/kga-insurance-documents/policies/.keep
-mc cp /dev/null minio/kga-insurance-documents/claims/.keep
-mc cp /dev/null minio/kga-insurance-documents/user-uploads/.keep
-mc cp /dev/null minio/kga-insurance-backups/daily/.keep
-mc cp /dev/null minio/kga-insurance-backups/weekly/.keep
-mc cp /dev/null minio/kga-insurance-logs/application/.keep
-mc cp /dev/null minio/kga-insurance-logs/audit/.keep
+mc cp /dev/null minio/insurr-policy-documents/.keep
+mc cp /dev/null minio/insurr-claim-documents/.keep
+mc cp /dev/null minio/insurr-documents/policies/.keep
+mc cp /dev/null minio/insurr-documents/claims/.keep
+mc cp /dev/null minio/insurr-documents/user-uploads/.keep
+mc cp /dev/null minio/insurr-backups/daily/.keep
+mc cp /dev/null minio/insurr-backups/weekly/.keep
+mc cp /dev/null minio/insurr-logs/application/.keep
+mc cp /dev/null minio/insurr-logs/audit/.keep
 
 echo "✅ MinIO initialization completed!"
 echo ""
 echo "📋 Available buckets:"
-echo "   • kga-insurance-documents (public read)"
-echo "   • kga-policy-documents (private)"
-echo "   • kga-claim-documents (private)"
-echo "   • kga-user-avatars (public read)"
-echo "   • kga-insurance-backups (private)"
-echo "   • kga-insurance-logs (private)"
+echo "   • insurr-documents (public read)"
+echo "   • insurr-policy-documents (private)"
+echo "   • insurr-claim-documents (private)"
+echo "   • insurr-user-avatars (public read)"
+echo "   • insurr-backups (private)"
+echo "   • insurr-logs (private)"
 echo ""
 echo "🌐 MinIO Console: http://localhost:9001"
 echo "📊 MinIO API: http://localhost:9000"
