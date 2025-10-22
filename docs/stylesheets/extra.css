@@ -1,0 +1,278 @@
+/* Custom styling for Insurr Platform documentation */
+
+:root {
+  --md-primary-fg-color: #1976d2;
+  --md-primary-fg-color--light: #42a5f5;
+  --md-primary-fg-color--dark: #1565c0;
+  --md-accent-fg-color: #2196f3;
+}
+
+/* Logo and branding */
+.md-header__title {
+  font-weight: 600;
+}
+
+/* Custom admonitions for South African compliance */
+.md-typeset .admonition.fsca,
+.md-typeset details.fsca {
+  border-color: #ff9800;
+}
+
+.md-typeset .fsca > .admonition-title,
+.md-typeset .fsca > summary {
+  background-color: rgba(255, 152, 0, 0.1);
+}
+
+.md-typeset .fsca > .admonition-title::before,
+.md-typeset .fsca > summary::before {
+  background-color: #ff9800;
+  -webkit-mask-image: var(--md-admonition-icon--abstract);
+  mask-image: var(--md-admonition-icon--abstract);
+}
+
+.md-typeset .admonition.fica,
+.md-typeset details.fica {
+  border-color: #4caf50;
+}
+
+.md-typeset .fica > .admonition-title,
+.md-typeset .fica > summary {
+  background-color: rgba(76, 175, 80, 0.1);
+}
+
+.md-typeset .fica > .admonition-title::before,
+.md-typeset .fica > summary::before {
+  background-color: #4caf50;
+  -webkit-mask-image: var(--md-admonition-icon--check);
+  mask-image: var(--md-admonition-icon--check);
+}
+
+.md-typeset .admonition.popi,
+.md-typeset details.popi {
+  border-color: #9c27b0;
+}
+
+.md-typeset .popi > .admonition-title,
+.md-typeset .popi > summary {
+  background-color: rgba(156, 39, 176, 0.1);
+}
+
+.md-typeset .popi > .admonition-title::before,
+.md-typeset .popi > summary::before {
+  background-color: #9c27b0;
+  -webkit-mask-image: var(--md-admonition-icon--lock);
+  mask-image: var(--md-admonition-icon--lock);
+}
+
+/* Status badges */
+.status-badge {
+  display: inline-block;
+  padding: 0.2em 0.6em;
+  font-size: 0.8em;
+  font-weight: 600;
+  border-radius: 0.25rem;
+  text-transform: uppercase;
+}
+
+.status-active {
+  background-color: #4caf50;
+  color: white;
+}
+
+.status-pending {
+  background-color: #ff9800;
+  color: white;
+}
+
+.status-suspended {
+  background-color: #f44336;
+  color: white;
+}
+
+.status-compliant {
+  background-color: #2196f3;
+  color: white;
+}
+
+/* User role indicators */
+.user-role {
+  display: inline-block;
+  padding: 0.1em 0.4em;
+  font-size: 0.7em;
+  font-weight: 500;
+  border-radius: 0.15rem;
+  margin-left: 0.5em;
+}
+
+.role-carrier {
+  background-color: rgba(63, 81, 181, 0.1);
+  color: #3f51b5;
+  border: 1px solid #3f51b5;
+}
+
+.role-intermediary {
+  background-color: rgba(76, 175, 80, 0.1);
+  color: #4caf50;
+  border: 1px solid #4caf50;
+}
+
+.role-admin {
+  background-color: rgba(255, 152, 0, 0.1);
+  color: #ff9800;
+  border: 1px solid #ff9800;
+}
+
+.role-super-admin {
+  background-color: rgba(156, 39, 176, 0.1);
+  color: #9c27b0;
+  border: 1px solid #9c27b0;
+}
+
+/* Process flow styles */
+.process-step {
+  display: flex;
+  align-items: center;
+  margin: 1em 0;
+  padding: 1em;
+  border-left: 4px solid var(--md-primary-fg-color);
+  background-color: rgba(25, 118, 210, 0.05);
+}
+
+.process-step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2em;
+  height: 2em;
+  margin-right: 1em;
+  background-color: var(--md-primary-fg-color);
+  color: white;
+  border-radius: 50%;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.process-step-content {
+  flex: 1;
+}
+
+/* Compliance checklist */
+.compliance-checklist {
+  list-style: none;
+  padding: 0;
+}
+
+.compliance-checklist li {
+  display: flex;
+  align-items: center;
+  margin: 0.5em 0;
+  padding: 0.5em;
+  border-radius: 0.25rem;
+}
+
+.compliance-checklist li::before {
+  content: "✓";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5em;
+  height: 1.5em;
+  margin-right: 0.5em;
+  background-color: #4caf50;
+  color: white;
+  border-radius: 50%;
+  font-weight: 600;
+  font-size: 0.8em;
+}
+
+.compliance-checklist .pending::before {
+  content: "⏳";
+  background-color: #ff9800;
+}
+
+.compliance-checklist .not-applicable::before {
+  content: "N/A";
+  background-color: #9e9e9e;
+  font-size: 0.6em;
+}
+
+/* API endpoint styling */
+.api-endpoint {
+  font-family: 'Roboto Mono', monospace;
+  background-color: rgba(0, 0, 0, 0.05);
+  padding: 0.5em 1em;
+  border-radius: 0.25rem;
+  margin: 0.5em 0;
+  border-left: 4px solid var(--md-accent-fg-color);
+}
+
+.api-method {
+  font-weight: 600;
+  margin-right: 0.5em;
+}
+
+.api-method.get {
+  color: #4caf50;
+}
+
+.api-method.post {
+  color: #2196f3;
+}
+
+.api-method.put {
+  color: #ff9800;
+}
+
+.api-method.delete {
+  color: #f44336;
+}
+
+/* Permission matrix table */
+.permission-matrix {
+  font-size: 0.9em;
+}
+
+.permission-matrix th,
+.permission-matrix td {
+  text-align: center;
+  padding: 0.5em 0.25em;
+}
+
+.permission-matrix .permission-yes {
+  background-color: rgba(76, 175, 80, 0.1);
+  color: #4caf50;
+  font-weight: 600;
+}
+
+.permission-matrix .permission-no {
+  background-color: rgba(244, 67, 54, 0.1);
+  color: #f44336;
+  font-weight: 600;
+}
+
+.permission-matrix .permission-conditional {
+  background-color: rgba(255, 152, 0, 0.1);
+  color: #ff9800;
+  font-weight: 600;
+}
+
+/* Responsive improvements */
+@media screen and (max-width: 76.1875em) {
+  .md-nav--primary .md-nav__title[for="__drawer"] {
+    background-color: var(--md-primary-fg-color);
+  }
+}
+
+/* Dark mode adjustments */
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #42a5f5;
+  --md-accent-fg-color: #64b5f6;
+}
+
+[data-md-color-scheme="slate"] .process-step {
+  background-color: rgba(66, 165, 245, 0.1);
+}
+
+[data-md-color-scheme="slate"] .api-endpoint {
+  background-color: rgba(255, 255, 255, 0.05);
+}

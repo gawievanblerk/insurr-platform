@@ -1,0 +1,206 @@
+site_name: Insurr Platform - User Manual
+site_description: Comprehensive user manual for the ACORD-compliant multi-tenant South African funeral insurance platform
+site_author: Rozitech
+site_url: https://docs.insurr.com
+
+# Repository
+repo_name: rozitech/insurr-platform
+repo_url: https://github.com/rozitech/insurr-platform
+edit_uri: edit/main/docs/
+
+# Copyright
+copyright: Copyright &copy; 2025 Rozitech. All rights reserved.
+
+# Configuration
+theme:
+  name: material
+  palette:
+    # Palette toggle for light mode
+    - scheme: default
+      primary: blue
+      accent: blue
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    # Palette toggle for dark mode
+    - scheme: slate
+      primary: blue
+      accent: blue
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  font:
+    text: Roboto
+    code: Roboto Mono
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.highlight
+    - search.share
+    - content.code.annotate
+    - content.code.copy
+    - content.action.edit
+    - content.action.view
+  icon:
+    repo: fontawesome/brands/github
+
+# Extensions
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.betterem:
+      smart_enable: all
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.magiclink:
+      repo_url_shorthand: true
+      user: rozitech
+      repo: insurr-platform
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+# Plugins
+plugins:
+  - search:
+      lang: en
+  - awesome-pages
+  - macros
+  - git-revision-date-localized:
+      enable_creation_date: true
+      type: timeago
+
+# Extra
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/rozitech/insurr-platform
+  version:
+    provider: mike
+  platform:
+    name: Insurr Platform
+    version: "1.0.0"
+    environment: "Production"
+  company:
+    name: "Rozitech"
+    address: "Cape Town, South Africa"
+    email: "support@rozitech.com"
+    phone: "+27-21-555-0123"
+  compliance:
+    fsca: "Licensed FSP"
+    fica: "FICA Compliant"
+    popi: "POPI Act Compliant"
+    tcf: "TCF Outcomes Measured"
+
+# Extra CSS
+extra_css:
+  - stylesheets/extra.css
+
+# Navigation
+nav:
+  - Home: index.md
+  - Getting Started:
+    - Overview: getting-started/overview.md
+    - System Requirements: getting-started/requirements.md
+    - Account Setup: getting-started/account-setup.md
+    - First Login: getting-started/first-login.md
+  - User Guides:
+    - Super Admin:
+      - Dashboard: user-guides/super-admin/dashboard.md
+      - Tenant Management: user-guides/super-admin/tenant-management.md
+      - Carrier Management: user-guides/super-admin/carrier-management.md
+      - System Settings: user-guides/super-admin/system-settings.md
+      - User Administration: user-guides/super-admin/user-administration.md
+      - Audit Logs: user-guides/super-admin/audit-logs.md
+    - Carrier Users:
+      - Dashboard: user-guides/carrier/dashboard.md
+      - Multi-Tenant Overview: user-guides/carrier/multi-tenant-overview.md
+      - Premium Management: user-guides/carrier/premium-management.md
+      - Policy Approval: user-guides/carrier/policy-approval.md
+      - Claims Processing: user-guides/carrier/claims-processing.md
+      - Intermediary Management: user-guides/carrier/intermediary-management.md
+      - Financial Reports: user-guides/carrier/financial-reports.md
+      - Compliance Monitoring: user-guides/carrier/compliance-monitoring.md
+    - Intermediary Users:
+      - Dashboard: user-guides/intermediary/dashboard.md
+      - Client Management: user-guides/intermediary/client-management.md
+      - Policy Creation: user-guides/intermediary/policy-creation.md
+      - Quote Generation: user-guides/intermediary/quote-generation.md
+      - Claims Submission: user-guides/intermediary/claims-submission.md
+      - Commission Tracking: user-guides/intermediary/commission-tracking.md
+      - Document Management: user-guides/intermediary/document-management.md
+      - FICA Compliance: user-guides/intermediary/fica-compliance.md
+    - Regular Users:
+      - Dashboard: user-guides/regular/dashboard.md
+      - Policy Management: user-guides/regular/policy-management.md
+      - Claims: user-guides/regular/claims.md
+      - Payments: user-guides/regular/payments.md
+      - Documents: user-guides/regular/documents.md
+      - Profile Settings: user-guides/regular/profile-settings.md
+  - Business Processes:
+    - Policy Lifecycle: business-processes/policy-lifecycle.md
+    - Claims Workflow: business-processes/claims-workflow.md
+    - FICA KYC Process: business-processes/fica-kyc-process.md
+    - Commission Payments: business-processes/commission-payments.md
+    - Regulatory Reporting: business-processes/regulatory-reporting.md
+    - Audit Trail: business-processes/audit-trail.md
+  - South African Compliance:
+    - FSCA Requirements: compliance/fsca-requirements.md
+    - FICA Implementation: compliance/fica-implementation.md
+    - POPI Act Compliance: compliance/popi-compliance.md
+    - TCF Framework: compliance/tcf-framework.md
+    - Regulatory Returns: compliance/regulatory-returns.md
+    - Document Requirements: compliance/document-requirements.md
+  - API Documentation:
+    - Authentication: api/authentication.md
+    - Endpoints: api/endpoints.md
+    - Webhooks: api/webhooks.md
+    - Error Codes: api/error-codes.md
+    - Rate Limiting: api/rate-limiting.md
+    - Examples: api/examples.md
+  - Troubleshooting:
+    - Common Issues: troubleshooting/common-issues.md
+    - Error Messages: troubleshooting/error-messages.md
+    - Performance Issues: troubleshooting/performance-issues.md
+    - Browser Compatibility: troubleshooting/browser-compatibility.md
+    - Contact Support: troubleshooting/contact-support.md
+  - FAQ:
+    - General: faq/general.md
+    - Technical: faq/technical.md
+    - Compliance: faq/compliance.md
+    - Billing: faq/billing.md
+  - Appendices:
+    - Glossary: appendices/glossary.md
+    - Legal Notices: appendices/legal-notices.md
+    - Change Log: appendices/change-log.md
